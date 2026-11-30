@@ -14,7 +14,7 @@ This repository is the official community hub for Voice Agent in Foundry Agent S
 
 ## What's New ![New](assets/whats-new-animated.gif)
 
-Voice Agent is now available in **Generally Avaliable**, making voice a first-class modality in Foundry Agent Service. We've received great feedback from customers and are working with them to move their voice agents into production as we prepare for general availability (GA).
+Voice Agent is now **generally available**, making voice a first-class modality in Foundry Agent Service. We've received great feedback from customers and are working with them to move their voice agents into production.
 
 # Voice Agent and Voice Live
 
@@ -53,8 +53,6 @@ For new voice-first applications, start with Voice Agent. Direct Voice Live rema
 | [C# / .NET SDK](https://github.com/Azure/azure-sdk-for-net/blob/main/sdk/ai/Azure.AI.Projects.Agents/README.md) | Azure.AI.Projects.Agents for voice agent definitions and management. |
 
 In the Foundry portal, open your project, go to **Build > Agents**, select **Build an agent**, and choose **Voice** as the interaction mode.
-
-Voice Agent is now available in public preview. Customers can start building voice agents and preparing for production.
 
 Explore [Voice Agent in Foundry Agent Service](#voice-agent-extended-samples) for voice agent guides, portal links, and runnable samples.
 

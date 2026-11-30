@@ -2,13 +2,13 @@
 name: voice-agent-preview
 description: >-
   Create, configure, test, and troubleshoot Azure AI Foundry voice
-  agents in preview. Use when asked to create a basic
+  agents. Use when asked to create a basic
   voice agent, add an MCP or Foundry IQ knowledge tool, connect with the Voice
   Agent SDK, diagnose preview access errors, or produce safe customer-ready
   voice-agent sample code.
 ---
 
-# Voice Agent preview
+# Voice Agent
 
 Use the customer package next to this skill. Keep examples concise, use
 environment-based authentication, and never place credentials in generated
