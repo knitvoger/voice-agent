@@ -9,20 +9,16 @@ detection, speech synthesis, and interruption handling. Your CE owns the model,
 instructions, tools, business logic, and conversation state.
 
 This sample includes an external CE authentication/launch wrapper around an
-existing Bridge implementation, a protocol smoke client, and Python Voice Agent
+existing Bridge implementation, a protocol client, and Python Voice Agent
 creation/readback/cleanup. It reuses the repository's existing voice client.
 It does **not** deploy cloud resources or provision TLS, Speech, networking or RBAC.
 
 ## Availability and prerequisites
 
-This sample targets the stable **`v1` Realtime WebSocket** contract introduced by
-[Vienna PR 2459874](https://dev.azure.com/msdata/Vienna/_git/vienna/pullrequest/2459874)
-and [Voice Live PR 47754](https://dev.azure.com/speedme/TextToSpeech/_git/voice-agent-orchestrator/pullrequest/47754).
-At the December 1, 2026 check, the Voice Live PR was completed and the Vienna PR
-was still active. A merged PR is not evidence that your region has been deployed.
-Use a project whose service deployment supports both sides. Receiver support
-must be deployed before Vienna enables the external route. Successful agent
-creation alone does not validate Connection use or backend connectivity.
+Use a Foundry project and region that support `external_endpoint` conversation
+engines through the stable **`v1` Realtime WebSocket** API. The Voice Live
+receiver must support external CE connections before the Foundry service enables
+external endpoint routing.
 
 You need:
 
@@ -63,7 +59,7 @@ untrusted certificates, redirects, and customer HTTP proxies are not supported.
 Voice Live checks DNS answers and actual socket destinations on each connect
 and reconnect. Public custom ports and fixed, non-secret query parameters are
 supported, subject to the deployment's egress policy. Do not put credentials in
-the URL or turn off TLS/destination protections to make a local test work.
+the URL or turn off TLS/destination protections.
 
 ## 0. Start an external Bridge server
 
@@ -88,7 +84,7 @@ uv sync --frozen --python 3.13 --project "$CE_BRIDGE_DIR"
 Use a new `.bridge/foundry-samples` directory; do not replace an existing checkout
 or discard its changes. These commands download public source and dependencies,
 not cloud resources. `.bridge/` is Git-ignored. Runtime code is pinned to commit
-`e5653078a35b84776cf6796e97036ee552f94c2d`; its `uv.lock` pins the full server/test
+`e5653078a35b84776cf6796e97036ee552f94c2d`; its `uv.lock` pins the server
 environment, including public Invocations `1.3.0b1` and Core `2.3.0b2`.
 The wrapper refuses a different commit or tracked changes in that sample.
 It never downloads executable code at startup. No private feed, local SDK wheel,
@@ -98,9 +94,9 @@ The runtime produces a fixed thirty-word story for each text turn, not an LLM
 answer. The upstream implementation retains readiness, streaming, response/input
 correlation, interruption, cancellation, timeout, `heard_text` synchronization,
 bounded response tasks, and shutdown/disconnect cleanup. Only the external
-admission boundary is added here. The pinned sample's upstream tests and license
-remain in its checkout. To customize business logic, maintain/review your own
-runtime version rather than silently editing this pinned dependency.
+admission boundary is added here. The upstream license remains in its checkout.
+To customize business logic, maintain a reviewed runtime version and update the
+pin rather than editing this dependency in place.
 
 ### Start the authenticated local server
 
@@ -130,7 +126,7 @@ attachment with the same logical call ID, but does not resume a partial story or
 replay output. A stateful replacement must restore its committed state or
 explicitly reject reconnect; this wrapper adds no durable store or replay.
 
-### Check the real local protocol
+### Connect to the server
 
 In a second terminal, set `CE_BRIDGE_DIR` as above and enter/export the same key
 and authentication mode. Then run:
@@ -140,13 +136,14 @@ uv run --frozen --project "$CE_BRIDGE_DIR" python server_smoke.py \
   --uri ws://127.0.0.1:8088/voice_conversation_engine --allow-insecure-loopback
 ```
 
-The probe first requires missing/wrong keys to fail the upgrade, then verifies
-`session.ready`, two distinct correlated responses, thirty streamed text deltas
+The protocol client requires missing and incorrect credentials to be rejected
+before connecting with the configured key. It checks `session.ready`, two
+distinct correlated responses, thirty streamed text deltas
 per story, `response.done` and session-end submission. It reports no credentials
 or transcript text. It makes no Foundry calls and does not synthesize audio.
-The explicit insecure flag permits **only literal loopback IPs** for this local
-test. Other targets require WSS with normal certificate verification. The probe
-disables environment proxies and rejects redirects before forwarding a key.
+The explicit insecure flag permits **only literal loopback IPs**. Other targets
+require WSS with normal certificate verification. The client disables
+environment proxies and rejects redirects before forwarding a key.
 
 ### Publish through your existing TLS ingress
 
@@ -167,17 +164,16 @@ the secret in the hosting platform's secret store, not in source files or the
 Voice Agent definition. Do not use the Hosted-oriented sample's `azd deploy`
 instructions for this external route.
 
-Verify the public route before creating the Connection:
+Connect to the public route before creating the Connection:
 
 ```bash
 uv run --frozen --project "$CE_BRIDGE_DIR" python server_smoke.py \
   --uri wss://ce.example.com/voice_conversation_engine
 ```
 
-Then use that exact WSS URL and matching key in the Connection below. This checks
-only the probe-to-CE route; a successful public probe still does not establish
-Voice Live's actual egress, regional rollout, authorization, Speech capacity or
-audio-path readiness. Those require the real voice call in section 3.
+Use that exact WSS URL and matching key in the Connection below. This client
+exchanges text directly with the CE; use the Voice Agent microphone client in
+section 3 for speech recognition and synthesized audio.
 
 ## 1. Create a project Connection
 
@@ -317,8 +313,8 @@ request retries: if creation has an uncertain outcome, inspect/clean up that
 printed name before trying again. `--dry-run` makes no credential or network
 calls and does not require the project endpoint.
 
-Creation does not contact the CE to prove that it works; Connection
-authorization/resolution also happens when a call starts.
+Connection authorization and target/credential resolution happen when a voice
+call starts.
 
 ## 3. Talk through the saved Agent
 
@@ -368,42 +364,5 @@ separately after calls have ended:
 az rest --method delete --url "$CE_CONNECTION_URL" --output none
 ```
 
-## Validation and deployment boundary
-
-From the repository root:
-
-```bash
-python -m unittest discover -s tests -p 'test_external_endpoint_voice_agent.py' -v
-```
-
-These offline checks cover payload/reference preservation through the published
-SDK, pinned-version readback, cleanup safeguards, no-retry behavior, and dry-run.
-They use a mocked HTTP transport and do not create a Connection or prove real
-IAM, networking, DNS/TLS, Speech quota, or CE behavior.
-No emulator, custom database index, or cloud test configuration is required.
-
-For the optional server, from this sample directory after the pinned setup:
-
-```bash
-uv run --frozen --project "$CE_BRIDGE_DIR" python -m pytest -q test_server.py
-(cd "$CE_BRIDGE_DIR" && uv run --frozen python -m pytest -q)
-```
-
-The wrapper tests use the real installed SDK and pinned Bridge runtime for
-authenticated sessions, cancellation/barge-in, timeout, stateless reconnect,
-connection isolation and cleanup. The controlled streaming fixture blocks a
-producer only during tests to make cancellation deterministic; it is not runtime
-configuration or a deployment prerequisite. Synthetic auth-rejection cases do
-not start the protocol runtime. In-process Host tests use the SDK-supported
-`configure_observability=None` to avoid reinitializing process-wide exporters;
-the actual server retains the SDK's default telemetry configuration. This is
-not a deployment prerequisite. Upstream tests remain unchanged. The separate
-local WebSocket smoke above exercises an actual listening server; neither kind
-of local check is a deployed Voice Live/audio E2E test.
-
-Before a rollout, the environment owner must verify the deployed Voice Live
-receiver and Vienna sender/contract, the same-project Connection and matching
-backend credential, real caller Connection permissions, permitted public
-egress/TLS, Speech capacity, and an actual audio call including interruption,
-reconnect/rejection, and cleanup. The commands above are setup instructions,
-not a claim that any resource has been created or a service has been deployed.
+Stop the reference server with Ctrl+C when it is no longer needed. Manage any
+separately provisioned CE hosting and TLS ingress through your hosting platform.
