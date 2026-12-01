@@ -13,4 +13,9 @@
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="../external_endpoint_voice_agent/agent.example.json"
+          Link="external_endpoint_agent.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,16 @@
+{
+  "properties": {
+    "category": "CustomKeys",
+    "authType": "CustomKeys",
+    "target": "wss://ce.example.com/voice_conversation_engine",
+    "isSharedToAll": false,
+    "credentials": {
+      "keys": {
+        "x-api-key": "<external-service-api-key>"
+      }
+    },
+    "metadata": {
+      "Description": "Customer-hosted Voice Agent conversation engine"
+    }
+  }
+}
