@@ -104,7 +104,7 @@ def create_agent(project: AIProjectClient, body: dict[str, Any], endpoint: str) 
     print(f"Created and read back {name}:{created.version}. Agent retained.")
     print("This verifies saved configuration, not backend connectivity or audio.")
     print(
-        "Talk: python ../subagent/client/voice_client.py "
+        "Talk: python voice_client.py "
         f"--project-endpoint {shlex.quote(endpoint)} "
         f"--agent-name {name}"
     )

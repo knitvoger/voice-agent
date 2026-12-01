@@ -202,16 +202,23 @@ class ExternalEndpointSampleTests(unittest.TestCase):
                     return 200, version(body)
 
                 transport = OfflineTransport(handler)
+                output = io.StringIO()
                 with (
                     client(transport) as project,
                     patch.object(sample.uuid, "uuid4") as uuid,
-                    redirect_stdout(io.StringIO()),
+                    redirect_stdout(output),
                 ):
                     uuid.return_value.hex = "0123456789abcdef0000000000000000"
                     self.assertEqual(sample.create_agent(project, body, ENDPOINT), NAME)
                 self.assertEqual(
                     [r.method for r in transport.requests], ["POST", "GET"]
                 )
+                self.assertIn(
+                    f"Talk: python voice_client.py --project-endpoint {ENDPOINT} "
+                    f"--agent-name {NAME}",
+                    output.getvalue(),
+                )
+                self.assertNotIn("subagent", output.getvalue())
 
     def test_readback_rejects_missing_changed_or_fallback_engine(self):
         body = sample.build_body("customer-ce", "voice")

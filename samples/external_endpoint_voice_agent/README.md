@@ -9,8 +9,8 @@ detection, speech synthesis, and interruption handling. Your CE owns the model,
 instructions, tools, business logic, and conversation state.
 
 This sample includes an external CE authentication/launch wrapper around an
-existing Bridge implementation, a protocol client, and Python Voice Agent
-creation/readback/cleanup. It reuses the repository's existing voice client.
+existing Bridge implementation, a protocol client, Python Voice Agent
+creation/readback/cleanup, and its own microphone client.
 It does **not** deploy cloud resources or provision TLS, Speech, networking or RBAC.
 
 ## Availability and prerequisites
@@ -43,7 +43,7 @@ You need:
   model/credentials remain the CE owner's responsibility.
 - Python 3.10+ for Voice Agent management. The optional reference CE server
   requires **Python 3.13, Git and uv**, matching its pinned upstream lockfile.
-  Microphone playback needs the [shared client's audio setup](../subagent/client/README.md#install).
+  The microphone client also requires PortAudio and PyAudio; see section 3.
 
 The CE must authenticate **every** upgrade and implement `session.start` /
 `session.ready` (or `session.rejected`), user turns, correlated streamed text,
@@ -318,25 +318,47 @@ call starts.
 
 ## 3. Talk through the saved Agent
 
-Use the existing Python microphone client without changing the saved definition.
-From the repository root, install its dependencies after the platform-specific
-[PortAudio setup](../subagent/client/README.md#install):
+This directory includes its own [microphone client](voice_client.py). It uses the
+Projects SDK to connect to the saved Agent without changing its definition or
+sending `session.update`. It does not import code or dependencies from another
+client sample. The external-service key belongs in the project Connection, not
+in this client.
+
+### Microphone setup
+
+Install PortAudio for your platform before installing PyAudio:
+
+- Ubuntu/Debian: `sudo apt-get install portaudio19-dev` (and `python3-dev` if
+  Python development headers are not installed).
+- macOS: `brew install portaudio`.
+- Windows: the PyAudio wheel normally includes the required runtime.
+
+For WSLg audio, install `libasound2-plugins` if no audio devices are visible,
+and prefer a virtual environment created with `/usr/bin/python3` to avoid
+incompatible Conda audio libraries. A working microphone and output device with
+24 kHz mono support are required; remote/headless hosts need audio forwarding
+or a client on your desktop.
+
+In the Python 3.10+ environment from section 2, run from the repository root:
 
 ```bash
-python -m pip install -r samples/subagent/client/requirements.txt
-python samples/subagent/client/voice_client.py \
+python -m pip install -r samples/external_endpoint_voice_agent/requirements-client.txt
+python samples/external_endpoint_voice_agent/voice_client.py \
   --project-endpoint "$AZURE_VOICE_AGENTS_ENDPOINT" \
   --agent-name "<printed-voice-agent-name>"
 ```
 
-If you configured creation through `.env`, pass that file's endpoint value
-explicitly here; loading it in Python does not export it to your shell. The
-creation script also prints a client command with the actual endpoint filled in,
-to run from the Python sample directory.
+The client also loads `.env` beside `sample.py`; if you set the endpoint there,
+omit `--project-endpoint`. An explicit argument overrides the file/environment.
+The creation script prints a client command with the actual endpoint filled in,
+to run from this sample directory.
 
 Use a headset. Speak first, check the recognized text and the CE's spoken reply,
 then talk over the reply to exercise interruption. The saved audio formats are
-PCM16 mono, 24 kHz. Press Ctrl+C to disconnect. The sample sets `store: false`:
+PCM16 mono, 24 kHz. Microphone upload and response playback run concurrently;
+when speech starts, the client clears queued playback while the saved server VAD
+configuration controls response interruption. Press Ctrl+C to disconnect and
+release the audio devices. The sample sets `store: false`:
 Foundry conversation/audio storage is disabled by default, but the client prints
 transcripts and the external CE receives text and may have its own logging and
 retention policies. Use only data approved for that service.
