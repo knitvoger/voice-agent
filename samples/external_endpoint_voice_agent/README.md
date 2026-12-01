@@ -7,8 +7,8 @@ Connection's external target and supplies managed speech recognition, turn
 detection, speech synthesis, and interruption handling. Your CE owns the model,
 instructions, tools, business logic, and conversation state.
 
-This sample creates and reads back the Voice Agent in Python or C#, then uses
-the repository's existing voice clients. It does **not** implement or deploy a CE
+This sample creates and reads back the Voice Agent in Python, then uses
+the repository's existing voice client. It does **not** implement or deploy a CE
 server, create a Hosted Agent, or provision Speech/networking/RBAC resources.
 
 ## Availability and prerequisites
@@ -43,7 +43,7 @@ You need:
 - Azure Speech recognition/TTS availability and capacity in the target
   environment. No Voice Agent reasoning-model deployment is needed; any CE
   model/credentials remain the CE owner's responsibility.
-- Python 3.10+ for the Python path, or .NET 8+ for C#. Microphone playback also
+- Python 3.10+; microphone playback also
   needs the [shared client's audio setup](../subagent/client/README.md#install).
 
 The CE must authenticate **every** upgrade and implement `session.start` /
@@ -152,7 +152,7 @@ existing calls and their reconnects retain the original snapshot.
 
 ## 2. Create and verify the Voice Agent
 
-Python and C# use the same [agent body](agent.example.json). The external source
+The sample uses this [agent body](agent.example.json). The external source
 contains only:
 
 ```json
@@ -170,8 +170,6 @@ inside this closed object. There are no Hosted sessions or pools on this path.
 Do not add `model`, `model_type`, `instructions`, `reasoning`, tools, or handoffs
 to the Voice Agent; those belong in your CE. `sub_protocol: realtime` is a
 **Voice Agent definition** field, not a CE setting.
-
-### Python
 
 From the repository root:
 
@@ -202,30 +200,8 @@ request retries: if creation has an uncertain outcome, inspect/clean up that
 printed name before trying again. `--dry-run` makes no credential or network
 calls and does not require the project endpoint.
 
-### C#
-
-From the repository root, in PowerShell:
-
-```powershell
-cd samples/CSharp
-dotnet restore --configfile NuGet.Config
-dotnet build --no-restore
-az login
-
-$env:FOUNDRY_PROJECT_ENDPOINT = "https://<account>.services.ai.azure.com/api/projects/<project>"
-$env:EXTERNAL_CE_CONNECTION_ID = "customer-ce"
-# Optional: $env:VOICE_NAME = "en-US-AvaNeural"
-
-dotnet run --no-build -- external-endpoint create --dry-run
-dotnet run --no-build -- external-endpoint create
-```
-
-The [C# implementation](../CSharp/Sample_VoiceAgentExternalEndpoint.cs) uses the
-published 3.0.0 Projects/Agents packages' protocol overload to preserve the same
-wire JSON, verifies the exact saved version, and uses the same ownership marker,
-unique naming, retry, and cleanup rules. C# reads process environment variables,
-not the Python `.env`. Neither creation command contacts the CE to prove that it
-works; Connection authorization/resolution also happens when a call starts.
+Creation does not contact the CE to prove that it works; Connection
+authorization/resolution also happens when a call starts.
 
 ## 3. Talk through the saved Agent
 
@@ -252,15 +228,6 @@ Foundry conversation/audio storage is disabled by default, but the client prints
 transcripts and the external CE receives text and may have its own logging and
 retention policies. Use only data approved for that service.
 
-For a file/text-based .NET voice call, reuse the
-[existing C# client](../CSharp/README.md) with
-`FOUNDRY_VOICE_AGENT_NAME` set to the printed name, then `dotnet run --no-build`.
-It does not change/delete the existing Agent, but **that client explicitly sets
-`store=true` per session**, persisting test transcripts and audio. It saves raw
-response PCM and does not play through speakers; it is not the privacy-equivalent
-alternative to the default Python call. Only use it when that persistence is
-intended. No Voice Agent model variable is needed in existing-agent mode.
-
 WebRTC, SIP/telephony, GPT Live (`sub_protocol: live`), and the retired preview
 voice routes are not supported by this external CE integration. Use the normal
 Foundry Voice Agent Realtime WebSocket route, not a direct public Voice Live
@@ -274,15 +241,9 @@ From the Python sample directory:
 python sample.py delete <printed-voice-agent-name>
 ```
 
-Or from `samples/CSharp`:
-
-```powershell
-dotnet run --no-build -- external-endpoint delete <printed-voice-agent-name>
-```
-
-Both implementations accept only the sample's name format and check its saved
+The sample accepts only its own name format and checks the saved
 metadata marker before deleting the Agent. An already-absent Agent is harmless.
-They never delete the Connection or external CE. If you created the Connection
+It never deletes the Connection or external CE. If you created the Connection
 solely for this exercise and no other caller uses it, remove that exact resource
 separately after calls have ended:
 
@@ -292,16 +253,16 @@ az rest --method delete --url "$CE_CONNECTION_URL" --output none
 
 ## Validation and deployment boundary
 
-From the repository root, after building C# if available:
+From the repository root:
 
 ```bash
 python -m unittest discover -s tests -p 'test_external_endpoint_voice_agent.py' -v
 ```
 
 These offline checks cover payload/reference preservation through the published
-SDK, pinned-version readback, cleanup safeguards, no-retry behavior, dry-run,
-and Python/C# JSON parity. They use a mocked HTTP transport and do not create a
-Connection or prove real IAM, networking, DNS/TLS, Speech quota, or CE behavior.
+SDK, pinned-version readback, cleanup safeguards, no-retry behavior, and dry-run.
+They use a mocked HTTP transport and do not create a Connection or prove real
+IAM, networking, DNS/TLS, Speech quota, or CE behavior.
 No emulator, custom database index, or cloud test configuration is required.
 
 Before a rollout, the environment owner must verify the deployed Voice Live

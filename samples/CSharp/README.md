@@ -13,13 +13,6 @@ system tool, concurrent PCM audio streaming, and persisted conversations and
 recordings. The complete implementation is in
 [Sample_VoiceAgent.cs](Sample_VoiceAgent.cs).
 
-For a customer-hosted conversation engine over WSS, see the
-[external endpoint sample](../external_endpoint_voice_agent/README.md).
-`dotnet run -- external-endpoint --help` lists its create/readback, dry-run, and
-sample-owned cleanup commands. The walkthrough includes project Connection
-creation and the required service rollout, authentication, and network support;
-it does not require a separate Voice Agent reasoning model or Hosted Agent.
-
 ## Prerequisites
 
 - .NET 8 SDK or later.

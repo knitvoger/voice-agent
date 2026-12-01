@@ -7,8 +7,6 @@ import importlib.util
 import io
 import json
 import os
-import shutil
-import subprocess
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -137,7 +135,7 @@ class ExternalEndpointSampleTests(unittest.TestCase):
         ):
             self.assertNotIn(field, definition)
 
-    def test_build_body_does_not_mutate_shared_template(self):
+    def test_build_body_does_not_mutate_template(self):
         sample.build_body(ARM_ID, "custom-voice")
         expected = json.loads((SAMPLE_DIR / "agent.example.json").read_text())
         self.assertEqual(sample.build_body("customer-ce", "en-US-AvaNeural"), expected)
@@ -359,30 +357,6 @@ class ExternalEndpointSampleTests(unittest.TestCase):
         self.assertEqual(set(properties["credentials"]["keys"]), {"x-api-key"})
         self.assertTrue(properties["target"].startswith("wss://"))
         self.assertFalse(properties["isSharedToAll"])
-
-    def test_csharp_dry_run_matches_python_for_both_reference_forms(self):
-        dll = ROOT / "samples/CSharp/bin/Debug/net8.0/VoiceAgentSamples.dll"
-        dotnet = shutil.which("dotnet")
-        if not dotnet or not dll.is_file():
-            self.skipTest("Build samples/CSharp first to check cross-language parity.")
-        for reference in ("Customer-CE", ARM_ID):
-            with self.subTest(reference=reference):
-                result = subprocess.run(
-                    [dotnet, str(dll), "external-endpoint", "create", "--dry-run"],
-                    env={
-                        **os.environ,
-                        "EXTERNAL_CE_CONNECTION_ID": reference,
-                        "VOICE_NAME": "custom-voice",
-                    },
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                    timeout=30,
-                )
-                self.assertEqual(
-                    json.loads(result.stdout),
-                    sample.build_body(reference, "custom-voice"),
-                )
 
 
 if __name__ == "__main__":

@@ -4,18 +4,12 @@
 using System;
 using Azure.AI.Projects.Agents.Samples;
 
-if (args.Length > 0 && args[0] == "external-endpoint")
-{
-    return await Sample_VoiceAgentExternalEndpoint.RunAsync(args[1..]);
-}
-
 if (args.Length == 1 && args[0] is "--help" or "-h")
 {
     Console.WriteLine("""
         Foundry voice agent sample
 
         Usage: dotnet run
-               dotnet run -- external-endpoint --help
 
         Required:
           FOUNDRY_PROJECT_ENDPOINT          Foundry project HTTPS endpoint.

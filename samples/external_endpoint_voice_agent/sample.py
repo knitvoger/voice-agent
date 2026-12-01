@@ -57,7 +57,7 @@ def project_endpoint(value: str) -> str:
 
 
 def build_body(connection_id: str, voice: str) -> dict[str, Any]:
-    """Use shared wire JSON; no unreleased external-endpoint SDK model is needed."""
+    """Load wire JSON; no unreleased external-endpoint SDK model is needed."""
     if len(connection_id) > 2048 or not re.fullmatch(
         CONNECTION_REFERENCE, connection_id, re.IGNORECASE
     ):
