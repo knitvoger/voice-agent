@@ -19,13 +19,8 @@ from dotenv import load_dotenv
 
 SAMPLE = "voice-agent-external-endpoint"
 PREFIX = "voice-external-"
-# Accept a name or the complete Cognitive Services project Connection resource ID.
-CONNECTION_REFERENCE = (
-    r"(?:[A-Za-z0-9][A-Za-z0-9_.-]*|"
-    r"/subscriptions/[^/\s?#]+/resourceGroups/[^/\s?#]+/providers/"
-    r"Microsoft\.CognitiveServices/accounts/[^/\s?#]+/projects/[^/\s?#]+/"
-    r"connections/[^/\s?#]+)"
-)
+# Accept only a Connection name, never a resource ID or URL.
+CONNECTION_NAME = r"[A-Za-z0-9][A-Za-z0-9_.-]*"
 
 
 def required_env(name: str) -> str:
@@ -56,20 +51,18 @@ def project_endpoint(value: str) -> str:
     return endpoint
 
 
-def build_body(connection_id: str, voice: str) -> dict[str, Any]:
+def build_body(connection_name: str, voice: str) -> dict[str, Any]:
     """Load wire JSON; no unreleased external-endpoint SDK model is needed."""
-    if len(connection_id) > 2048 or not re.fullmatch(
-        CONNECTION_REFERENCE, connection_id, re.IGNORECASE
+    if len(connection_name) > 2048 or not re.fullmatch(
+        CONNECTION_NAME, connection_name
     ):
-        raise ValueError(
-            "Supply a Connection name or full same-project Connection ARM ID, not a URL."
-        )
+        raise ValueError("Supply a Connection name, not a resource ID or URL.")
     if not voice.strip():
         raise ValueError("VOICE_NAME must not be empty.")
     body = json.loads(
         Path(__file__).with_name("agent.example.json").read_text(encoding="utf-8")
     )
-    body["definition"]["conversation_engine"]["project_connection_id"] = connection_id
+    body["definition"]["conversation_engine"]["connection_name"] = connection_name
     body["definition"]["audio"]["output"]["voice"] = voice
     return body
 
@@ -151,7 +144,7 @@ def main(argv: list[str] | None = None) -> None:
     body = None
     if args.command == "create":
         body = build_body(
-            required_env("EXTERNAL_CE_CONNECTION_ID"),
+            required_env("EXTERNAL_CE_CONNECTION_NAME"),
             os.getenv("VOICE_NAME", "en-US-AvaNeural").strip(),
         )
         if args.dry_run:

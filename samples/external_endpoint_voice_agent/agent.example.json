@@ -8,7 +8,7 @@
     "sub_protocol": "realtime",
     "conversation_engine": {
       "type": "external_endpoint",
-      "project_connection_id": "customer-ce"
+      "connection_name": "customer-ce"
     },
     "audio": {
       "input": {

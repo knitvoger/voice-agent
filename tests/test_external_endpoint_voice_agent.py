@@ -33,7 +33,7 @@ ARM_ID = (
 )
 ENVIRONMENT = {
     "PYTHON_DOTENV_DISABLED": "1",
-    "EXTERNAL_CE_CONNECTION_ID": "customer-ce",
+    "EXTERNAL_CE_CONNECTION_NAME": "customer-ce",
 }
 
 
@@ -106,13 +106,13 @@ def client(transport):
 
 
 class ExternalEndpointSampleTests(unittest.TestCase):
-    def test_definition_has_only_external_reference_and_speech_configuration(self):
+    def test_definition_has_only_connection_name_and_speech_configuration(self):
         definition = sample.build_body("customer-ce", "en-US-AvaNeural")["definition"]
         self.assertEqual(definition["kind"], "voice")
         self.assertEqual(definition["sub_protocol"], "realtime")
         self.assertEqual(
             definition["conversation_engine"],
-            {"type": "external_endpoint", "project_connection_id": "customer-ce"},
+            {"type": "external_endpoint", "connection_name": "customer-ce"},
         )
         self.assertFalse(definition["store"])
         self.assertEqual(definition["output_modalities"], ["audio"])
@@ -136,11 +136,22 @@ class ExternalEndpointSampleTests(unittest.TestCase):
             self.assertNotIn(field, definition)
 
     def test_build_body_does_not_mutate_template(self):
-        sample.build_body(ARM_ID, "custom-voice")
+        sample.build_body("other-ce", "custom-voice")
         expected = json.loads((SAMPLE_DIR / "agent.example.json").read_text())
         self.assertEqual(sample.build_body("customer-ce", "en-US-AvaNeural"), expected)
 
-    def test_invalid_connection_references_are_rejected(self):
+    def test_connection_names_are_preserved(self):
+        for connection_name in ("Customer-CE", "ce.v1_engine", "a", "a" * 2048):
+            with self.subTest(connection_name=connection_name):
+                engine = sample.build_body(connection_name, "voice")["definition"][
+                    "conversation_engine"
+                ]
+                self.assertEqual(
+                    engine,
+                    {"type": "external_endpoint", "connection_name": connection_name},
+                )
+
+    def test_invalid_connection_names_are_rejected(self):
         for value in (
             "",
             " ",
@@ -148,6 +159,10 @@ class ExternalEndpointSampleTests(unittest.TestCase):
             "https://ce.example.com",
             "customer-ce\n",
             "/connections/ce",
+            ARM_ID,
+            ARM_ID.upper(),
+            ARM_ID.lstrip("/"),
+            "project/customer-ce",
             ARM_ID.replace("/projects/sample", ""),
             ARM_ID.replace(
                 "Microsoft.CognitiveServices", "Microsoft.MachineLearningServices"
@@ -180,10 +195,10 @@ class ExternalEndpointSampleTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 sample.project_endpoint(value)
 
-    def test_released_sdk_preserves_reference_on_wire_and_pinned_readback(self):
-        for reference in ("Customer-CE", ARM_ID):
-            with self.subTest(reference=reference):
-                body = sample.build_body(reference, "voice")
+    def test_released_sdk_preserves_connection_name_on_wire_and_pinned_readback(self):
+        for connection_name in ("Customer-CE", "ce.v1_engine"):
+            with self.subTest(connection_name=connection_name):
+                body = sample.build_body(connection_name, "voice")
 
                 def handler(request, body=body):
                     parsed = urlsplit(request.url)
@@ -230,7 +245,19 @@ class ExternalEndpointSampleTests(unittest.TestCase):
             ),
             (
                 "conversation_engine",
-                {"type": "external_endpoint", "project_connection_id": "other"},
+                {"type": "external_endpoint", "connection_name": "other"},
+            ),
+            (
+                "conversation_engine",
+                {"type": "external_endpoint", "project_connection_id": "customer-ce"},
+            ),
+            (
+                "conversation_engine",
+                {
+                    "type": "external_endpoint",
+                    "connection_name": "customer-ce",
+                    "project_connection_id": "customer-ce",
+                },
             ),
             ("sub_protocol", "live"),
             ("kind", "prompt"),
@@ -334,6 +361,39 @@ class ExternalEndpointSampleTests(unittest.TestCase):
             json.loads(output.getvalue()),
             sample.build_body("customer-ce", "en-US-AvaNeural"),
         )
+
+    def test_resource_id_is_rejected_before_credentials_or_network(self):
+        with (
+            patch.dict(
+                os.environ,
+                {**ENVIRONMENT, "EXTERNAL_CE_CONNECTION_NAME": ARM_ID},
+                clear=True,
+            ),
+            patch.object(sample, "DefaultAzureCredential") as credential,
+            patch.object(sample, "AIProjectClient") as project,
+            self.assertRaisesRegex(ValueError, "Supply a Connection name"),
+        ):
+            sample.main(["create"])
+        credential.assert_not_called()
+        project.assert_not_called()
+
+    def test_legacy_connection_id_environment_variable_is_not_an_alias(self):
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "PYTHON_DOTENV_DISABLED": "1",
+                    "EXTERNAL_CE_CONNECTION_ID": "customer-ce",
+                },
+                clear=True,
+            ),
+            patch.object(sample, "DefaultAzureCredential") as credential,
+            patch.object(sample, "AIProjectClient") as project,
+            self.assertRaisesRegex(ValueError, "Set EXTERNAL_CE_CONNECTION_NAME"),
+        ):
+            sample.main(["create", "--dry-run"])
+        credential.assert_not_called()
+        project.assert_not_called()
 
     def test_delete_cli_does_not_require_connection_configuration(self):
         with (

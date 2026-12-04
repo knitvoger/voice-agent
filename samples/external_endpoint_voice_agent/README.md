@@ -189,10 +189,10 @@ export AZURE_SUBSCRIPTION_ID="<subscription-id>"
 export AZURE_RESOURCE_GROUP="<resource-group>"
 export AZURE_AI_ACCOUNT_NAME="<account>"
 export AZURE_AI_PROJECT_NAME="<project>"
-export EXTERNAL_CE_CONNECTION_ID="customer-ce"
+export EXTERNAL_CE_CONNECTION_NAME="customer-ce"
 
 CE_PROJECT_ARM_ID="/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/$AZURE_RESOURCE_GROUP/providers/Microsoft.CognitiveServices/accounts/$AZURE_AI_ACCOUNT_NAME/projects/$AZURE_AI_PROJECT_NAME"
-CE_CONNECTION_ARM_ID="$CE_PROJECT_ARM_ID/connections/$EXTERNAL_CE_CONNECTION_ID"
+CE_CONNECTION_ARM_ID="$CE_PROJECT_ARM_ID/connections/$EXTERNAL_CE_CONNECTION_NAME"
 CE_CONNECTION_URL="https://management.azure.com$CE_CONNECTION_ARM_ID?api-version=2025-06-01"
 
 az rest --method get --url "$CE_CONNECTION_URL" \
@@ -241,6 +241,8 @@ az rest --method get --url "$CE_CONNECTION_URL" \
 ```
 
 The service verifies actual project ownership when it resolves the Connection.
+The ARM resource ID above is used only to manage the Connection. Pass only
+`EXTERNAL_CE_CONNECTION_NAME`, not that ID, to the Voice Agent configuration below.
 Do not invoke `listsecrets` merely to print credentials. The local credential
 file is ignored by Git; keep it private, do not use CLI `--debug` with secrets,
 and remove it securely according to your environment's policy when no longer
@@ -271,15 +273,16 @@ contains only:
 ```json
 "conversation_engine": {
   "type": "external_endpoint",
-  "project_connection_id": "customer-ce"
+  "connection_name": "customer-ce"
 }
 ```
 
-Prefer the bare Connection **name**. A full same-project Cognitive Services
-project Connection ARM ID is also accepted and preserved on readback. The server
-checks its authorized project scope. Do not supply a WSS URL, inline secret,
-`headers`, Hosted Agent name/version, `session_prewarming`, or `session_sharing`
-inside this closed object. There are no Hosted sessions or pools on this path.
+Supply only the Connection **name** from the Voice Agent's own project.
+Connection ARM resource IDs are not supported, and the sample rejects them
+before authentication or network calls. The service resolves the name within
+the authorized project and preserves it on readback. Do not supply a WSS URL,
+inline secret, `headers`, Hosted Agent name/version, `session_prewarming`, or
+`session_sharing` inside this closed object. There are no Hosted sessions or pools on this path.
 Do not add `model`, `model_type`, `instructions`, `reasoning`, tools, or handoffs
 to the Voice Agent; those belong in your CE. `sub_protocol: realtime` is a
 **Voice Agent definition** field, not a CE setting.
@@ -293,7 +296,7 @@ python -m pip install -r samples/external_endpoint_voice_agent/requirements.txt
 cd samples/external_endpoint_voice_agent
 
 export AZURE_VOICE_AGENTS_ENDPOINT="https://<account>.services.ai.azure.com/api/projects/<project>"
-export EXTERNAL_CE_CONNECTION_ID="customer-ce"
+export EXTERNAL_CE_CONNECTION_NAME="customer-ce"
 # Optional: export VOICE_NAME="en-US-AvaNeural"
 
 python sample.py create --dry-run
@@ -304,7 +307,7 @@ You can instead copy `.env.example` to `.env` beside `sample.py` and edit it.
 The sample uses published `azure-ai-projects[voice]>=2.11.0` with its raw JSON
 creation overload because the released SDK need not have the new external CE
 subtype. It reads back the **exact newly created version** and checks that the
-external selection and original Connection reference were not dropped/changed.
+external selection and original Connection name were not dropped/changed.
 No local SDK build or private package is needed.
 
 Creation prints a unique `voice-external-<16 hex digits>` name and its cleanup
