@@ -32,9 +32,11 @@
   {
     "id": "avatar",
     "title": "Avatar demos",
-    "category": "Discover",
-    "description": "A future home for avatar demos that bring a face to voice-first experiences.",
-    "note": "Demo content has not been added yet.",
-    "status": "coming-soon"
+    "category": "Watch",
+    "description": "Watch all 4 official VASA-2 photo avatars deliver 8 call-center emotions across 4 languages with expressive facial animation and lip-sync.",
+    "note": "Recorded synthetic video and audio. No camera, microphone, or Azure credentials needed.",
+    "status": "ready",
+    "href": "./demos/avatar/",
+    "action": "Explore VASA-2 avatars"
   }
 ]

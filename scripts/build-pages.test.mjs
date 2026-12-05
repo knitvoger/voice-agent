@@ -110,6 +110,22 @@ test("the real Pages artifact resolves every catalog route and recorded audio re
     assert.equal(manifest.dialog_count, manifest.dialogs.length);
     assert.ok(manifest.dialogs.every(dialog => dialog.turns.length === manifest.emotions.length));
   }
+  const avatarRoot = join(output, "demos", "avatar");
+  const avatarHtml = await readFile(join(avatarRoot, "index.html"), "utf8");
+  const avatarManifest = JSON.parse(avatarHtml.match(/^const MANIFEST = (.*);$/m)[1]);
+  const videoPaths = avatarManifest.dialogs.flatMap(dialog => dialog.turns.map(turn => turn.video));
+  assert.equal(new Set(videoPaths).size, videoPaths.length);
+  for (const path of videoPaths) {
+    assert.match(path, /^video\/[a-z0-9_]+\/[a-z0-9_]+\.mp4$/);
+    const bytes = await readFile(join(avatarRoot, path));
+    assert.ok(bytes.length > 10000, `Missing avatar video data: ${path}`);
+    assert.ok(!bytes.toString("utf8", 0, 80).includes("git-lfs.github.com"), `avatar/${path}`);
+  }
+  for (const dialog of avatarManifest.dialogs) {
+    assert.match(dialog.poster, /^video\/[a-z0-9_]+\/poster\.jpg$/);
+    assert.ok((await readFile(join(avatarRoot, dialog.poster))).length > 1000, `Missing poster: ${dialog.poster}`);
+  }
+  assert.ok(avatarManifest.dialogs.every(dialog => dialog.turns.length === avatarManifest.emotions.length));
   for (const asset of ["styles.css", "app.mjs", "catalog.mjs", "demos.json", "favicon.svg"]) {
     assert.ok((await readFile(join(output, asset))).length > 0);
   }

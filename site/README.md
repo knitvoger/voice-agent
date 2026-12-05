@@ -9,8 +9,8 @@ catalog of static demos. The same deployment publishes:
 | `/voice-agent/cost-lab/` | Existing Cost Lab from `tools/cost_calculator` |
 | `/voice-agent/demos/azure-realtime/` | Recorded Azure Realtime / Mini voice showcase |
 | `/voice-agent/demos/hd-voice/` | Recorded Azure HD V3 (`DragonHDV3Neural`) expressive voice showcase |
+| `/voice-agent/demos/avatar/` | Recorded Azure Photo Avatar (`vasa-2`) expressive video showcase |
 
-Avatar is **coming soon**, not a link to a missing demo.
 The old root URL now opens the collection; update direct calculator bookmarks
 to `/voice-agent/cost-lab/`.
 
@@ -114,3 +114,15 @@ voices with Expressive Mode) using fictional call-center scripts, not customer
 recordings. The page makes no live Azure requests and requires no microphone or
 credentials. Internal session IDs, latency measurements, runtime endpoints, and
 per-session metadata were removed before import.
+
+## Azure VASA-2 Avatar showcase provenance
+
+The imported Avatar showcase contains 4 official prebuilt VASA-2 photo avatars
+(`leonie/business`, `leonie/casual`, `george`, `marcel`) across 5 pairings in
+4 languages and eight emotions each: 40 prerecorded 512×512 H.264 + AAC MP4
+clips (~28.2 MB) and 5 JPEG portrait posters. Media was synthetically generated
+via Azure AI Voice Live Photo Avatar (`vasa-2` preview) driven by DragonHD V3
+Expressive Mode and Azure Realtime Mini using fictional call-center scripts,
+not customer recordings. The page makes no live Azure requests and requires no
+camera, microphone, or credentials. Internal session IDs, latency measurements,
+runtime endpoints, and per-session metadata were removed before import.
