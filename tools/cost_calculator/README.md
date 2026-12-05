@@ -43,23 +43,24 @@ This is a static page: calculations run in the browser and `prices.json` is
 bundled with the page. The Node server is for local preview only.
 
 The [Pages workflow](../../.github/workflows/cost-calculator-pages.yml)
-checks calculator changes in pull requests and publishes the site when those
+checks calculator and demo-site changes in pull requests and publishes the site when those
 changes merge into `main`. It can also be run manually from `main` in the
 Actions tab. Pull requests and other branches cannot deploy.
 
 The repository must have **Settings > Pages > Source > GitHub Actions**
 enabled. The deployment publishes exactly `index.html`, `styles.css`,
 `app.mjs`, `calculator.mjs`, `prices.json`, and the voice-wave `favicon.svg`
-at the site's root, excluding
+under `cost-lab/`, excluding
 the local server, tests, documentation, and all other repository files.
 No dependency installation or build command is needed. All asset URLs are
 relative, so the page works under a repository subpath.
+The site's root is the [Voice Agent demo collection](../../site/README.md).
 During deployment, the workflow stamps the footer with the short commit hash
 and a link to that exact source commit. Local previews show
 **Local preview (not deployed)** instead.
 
 For this repository, the published address is
-**https://microsoft.github.io/voice-agent/** after the first successful
+**https://microsoft.github.io/voice-agent/cost-lab/** after the first successful
 deployment. The site is public; do not add confidential data or credentials.
 
 **Azure Static Web Apps** is an alternative, especially when access control

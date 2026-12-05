@@ -1,0 +1,38 @@
+[
+  {
+    "id": "azure-realtime",
+    "title": "Azure Realtime voices",
+    "category": "Listen",
+    "description": "Hear Azure Realtime / Mini voices move from a warm welcome to empathy, urgency, and a joyful resolution in call-center conversations.",
+    "note": "Recorded synthetic audio. No microphone or Azure credentials needed.",
+    "status": "ready",
+    "href": "./demos/azure-realtime/",
+    "action": "Explore the voice showcase"
+  },
+  {
+    "id": "cost-lab",
+    "title": "Voice Agent Cost Lab",
+    "category": "Plan",
+    "description": "Compare voice pipelines, adjust conversation assumptions, and see how model choice and prompt length affect estimated costs.",
+    "note": "Browser-only list-price estimates, not a bill.",
+    "status": "ready",
+    "href": "./cost-lab/",
+    "action": "Open Cost Lab"
+  },
+  {
+    "id": "hd-voice",
+    "title": "HD Voice demos",
+    "category": "Discover",
+    "description": "A future home for high-definition voice samples and expressive speech experiences.",
+    "note": "Demo content has not been added yet.",
+    "status": "coming-soon"
+  },
+  {
+    "id": "avatar",
+    "title": "Avatar demos",
+    "category": "Discover",
+    "description": "A future home for avatar demos that bring a face to voice-first experiences.",
+    "note": "Demo content has not been added yet.",
+    "status": "coming-soon"
+  }
+]

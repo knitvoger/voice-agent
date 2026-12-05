@@ -1,1 +1,10 @@
 video-assets/*.mp4 filter=lfs diff=lfs merge=lfs -text
+site/demos/**/*.mp3 filter=lfs diff=lfs merge=lfs -text
+site/demos/**/*.wav filter=lfs diff=lfs merge=lfs -text
+site/demos/**/*.ogg filter=lfs diff=lfs merge=lfs -text
+site/demos/**/*.m4a filter=lfs diff=lfs merge=lfs -text
+site/demos/**/*.flac filter=lfs diff=lfs merge=lfs -text
+site/demos/**/*.aac filter=lfs diff=lfs merge=lfs -text
+site/demos/**/*.opus filter=lfs diff=lfs merge=lfs -text
+site/demos/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+site/demos/**/*.webm filter=lfs diff=lfs merge=lfs -text
