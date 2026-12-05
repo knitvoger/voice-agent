@@ -1,15 +1,5 @@
 [
   {
-    "id": "azure-realtime",
-    "title": "Azure Realtime voices",
-    "category": "Listen",
-    "description": "Hear Azure Realtime / Mini voices move from a warm welcome to empathy, urgency, and a joyful resolution in call-center conversations.",
-    "note": "Recorded synthetic audio. No microphone or Azure credentials needed.",
-    "status": "ready",
-    "href": "./demos/azure-realtime/",
-    "action": "Explore the voice showcase"
-  },
-  {
     "id": "cost-lab",
     "title": "Voice Agent Cost Lab",
     "category": "Plan",
@@ -18,6 +8,16 @@
     "status": "ready",
     "href": "./cost-lab/",
     "action": "Open Cost Lab"
+  },
+  {
+    "id": "azure-realtime",
+    "title": "Azure Realtime voices",
+    "category": "Listen",
+    "description": "Hear Azure Realtime / Mini voices move from a warm welcome to empathy, urgency, and a joyful resolution in call-center conversations.",
+    "note": "Recorded synthetic audio. No microphone or Azure credentials needed.",
+    "status": "ready",
+    "href": "./demos/azure-realtime/",
+    "action": "Explore the voice showcase"
   },
   {
     "id": "hd-voice",
