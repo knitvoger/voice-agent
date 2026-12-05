@@ -9,14 +9,27 @@ function element(tag, className, text) {
   return node;
 }
 
+const icons = {
+  "stt": "\uD83C\uDFA7",
+  "cost-lab": "\uD83D\uDCCA",
+  "azure-realtime": "\uD83C\uDF99\uFE0F",
+  "hd-voice": "\u2728",
+  "avatar": "\uD83C\uDFAC",
+};
+
 function renderCard(demo) {
   const card = element("article", "demo-card", "");
   card.dataset.status = demo.status;
+  card.dataset.demo = demo.id;
   const titleId = `demo-${demo.id}`;
   card.setAttribute("aria-labelledby", titleId);
   const top = element("div", "card-top", "");
+  const badgeGroup = element("div", "card-badge-group", "");
+  const icon = element("span", "card-icon", icons[demo.id] || "\uD83D\uDD0A");
+  icon.setAttribute("aria-hidden", "true");
+  badgeGroup.append(icon, element("span", "category", demo.category));
   top.append(
-    element("span", "category", demo.category),
+    badgeGroup,
     element("span", "status", demo.status === "ready" ? "Available now" : "Coming soon"),
   );
   const title = element("h3", "", demo.title);

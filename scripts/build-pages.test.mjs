@@ -110,6 +110,16 @@ test("the real Pages artifact resolves every catalog route and recorded audio re
     assert.equal(manifest.dialog_count, manifest.dialogs.length);
     assert.ok(manifest.dialogs.every(dialog => dialog.turns.length === manifest.emotions.length));
   }
+  const sttRoot = join(output, "demos", "stt");
+  const sttHtml = await readFile(join(sttRoot, "index.html"), "utf8");
+  const sttManifest = JSON.parse(sttHtml.match(/^const MANIFEST = (\{[\s\S]*?\n\});$/m)[1]);
+  assert.ok(sttManifest.clips.length >= 8);
+  for (const clip of sttManifest.clips) {
+    assert.match(clip.audio, /^audio\/[a-z0-9_]+\.mp3$/);
+    const bytes = await readFile(join(sttRoot, clip.audio));
+    assert.ok(bytes.length > 1000, `Missing STT clip: ${clip.audio}`);
+    assert.ok(!bytes.toString("utf8", 0, 80).includes("git-lfs.github.com"), `stt/${clip.audio}`);
+  }
   const avatarRoot = join(output, "demos", "avatar");
   const avatarHtml = await readFile(join(avatarRoot, "index.html"), "utf8");
   const avatarManifest = JSON.parse(avatarHtml.match(/^const MANIFEST = (.*);$/m)[1]);

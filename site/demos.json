@@ -1,13 +1,13 @@
 [
   {
-    "id": "cost-lab",
-    "title": "Voice Agent Cost Lab",
-    "category": "Plan",
-    "description": "Compare voice pipelines, adjust conversation assumptions, and see how model choice and prompt length affect estimated costs.",
-    "note": "Browser-only list-price estimates, not a bill.",
+    "id": "stt",
+    "title": "Latest STT models",
+    "category": "Transcribe",
+    "description": "Compare MAI-Transcribe-2.5 and Azure LLM Speech side-by-side across Streaming and Non-Streaming modes on multilingual call-center audio.",
+    "note": "Recorded synthetic audio with synchronized streaming/batch showcase. No microphone or Azure credentials needed.",
     "status": "ready",
-    "href": "./cost-lab/",
-    "action": "Open Cost Lab"
+    "href": "./demos/stt/",
+    "action": "Explore STT models"
   },
   {
     "id": "azure-realtime",

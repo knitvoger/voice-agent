@@ -3,60 +3,113 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore Voice Agent demos: listen to Azure Realtime voices, compare pipeline costs, and discover new voice experiences.">
-  <meta name="color-scheme" content="light">
+  <meta name="description" content="Explore Voice Agent demos: compare MAI-Transcribe-2.5 and Azure LLM Speech STT models, listen to Azure Realtime and DragonHD V3 voices, and watch expressive VASA-2 photo avatars.">
+  <meta name="color-scheme" content="dark">
   <title>Voice Agent | Demo collection</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
+  <div class="aurora" aria-hidden="true">
+    <div class="orb o1"></div>
+    <div class="orb o2"></div>
+    <div class="orb o3"></div>
+  </div>
+  <div class="grid-bg" aria-hidden="true"></div>
+
   <a class="skip-link" href="#demos">Skip to demos</a>
   <header class="site-header">
     <a class="brand" href="./" aria-label="Voice Agent home">
-      <img src="./favicon.svg" width="32" height="32" alt="">
+      <span class="brand-mark"><img src="./favicon.svg" width="28" height="28" alt=""></span>
       <span>Voice Agent <small>Microsoft Foundry</small></span>
     </a>
     <nav aria-label="Main navigation">
       <a href="#demos">Explore demos</a>
-      <a href="https://github.com/microsoft/voice-agent">GitHub <span aria-hidden="true">&#8599;</span></a>
+      <a href="./demos/stt/">STT Showcase</a>
+      <a class="nav-pill" href="https://github.com/microsoft/voice-agent">GitHub <span aria-hidden="true">&#8599;</span></a>
     </nav>
   </header>
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
-      <div>
-        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> THE VOICE AGENT DEMO COLLECTION</p>
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> MICROSOFT FOUNDRY · VOICE AGENT DEMO COLLECTION</p>
         <h1 id="hero-title">Hear the possibilities.<br><em>Build what comes next.</em></h1>
-        <p class="intro">Explore expressive voices and practical tools for your next voice experience. Listen to the demos. Compare the costs. Find your starting point.</p>
-        <a class="button" href="#demos">Find a demo <span aria-hidden="true">&#8595;</span></a>
+        <p class="intro">Explore latest Speech-to-Text models including MAI-Transcribe-2.5 and Azure LLM Speech, audition spontaneous call-center emotions across Azure Realtime and DragonHD V3 voices, and watch expressive VASA-2 photo avatars come alive—all right in your browser.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#demos">Explore demos <span aria-hidden="true">&#8595;</span></a>
+          <a class="button button-glass" href="./demos/stt/">Try STT Showcase <span aria-hidden="true">&#8594;</span></a>
+        </div>
+        <div class="hero-stats" aria-label="Collection highlights">
+          <div class="stat"><strong>4</strong><span>Interactive demos</span></div>
+          <div class="stat"><strong>53</strong><span>Expressive voices</span></div>
+          <div class="stat"><strong>4</strong><span>VASA-2 photo avatars</span></div>
+          <div class="stat"><strong>8</strong><span>Call-center emotions</span></div>
+        </div>
       </div>
+
       <div class="sound-panel" aria-hidden="true">
-        <span class="sound-label">A LITTLE MORE HUMAN.</span>
-        <svg viewBox="0 0 340 180" fill="none">
-          <path d="M20 82v16 M38 65v50 M56 75v30 M74 44v92 M92 60v60 M110 26v128 M128 50v80 M146 14v152 M164 38v104 M182 62v56 M200 22v136 M218 45v90 M236 66v48 M254 37v106 M272 60v60 M290 74v32 M308 68v44 M326 82v16" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
-        </svg>
-        <div class="sound-caption"><span>Empathy.</span><span>Energy.</span><span>Expression.</span></div>
-        <span class="sound-note">Voice experiences, made tangible.</span>
+        <div class="sound-panel-head">
+          <span class="sound-label"><span class="live-dot"></span> VOICE LIVE · EXPRESSIVE STACK</span>
+          <span class="sound-chip">24 kHz · Real-time</span>
+        </div>
+        <div class="wave-stage">
+          <span style="--h:24%;--d:0.0s"></span>
+          <span style="--h:56%;--d:0.12s"></span>
+          <span style="--h:38%;--d:0.24s"></span>
+          <span style="--h:78%;--d:0.08s"></span>
+          <span style="--h:62%;--d:0.32s"></span>
+          <span style="--h:94%;--d:0.18s"></span>
+          <span style="--h:70%;--d:0.4s"></span>
+          <span style="--h:100%;--d:0.06s"></span>
+          <span style="--h:82%;--d:0.28s"></span>
+          <span style="--h:54%;--d:0.15s"></span>
+          <span style="--h:88%;--d:0.36s"></span>
+          <span style="--h:66%;--d:0.1s"></span>
+          <span style="--h:44%;--d:0.22s"></span>
+          <span style="--h:76%;--d:0.3s"></span>
+          <span style="--h:52%;--d:0.14s"></span>
+          <span style="--h:34%;--d:0.26s"></span>
+          <span style="--h:46%;--d:0.05s"></span>
+          <span style="--h:22%;--d:0.2s"></span>
+        </div>
+        <div class="sound-caption">
+          <span class="tag-emerald">MAI-Transcribe-2.5 &amp; LLM Speech</span>
+          <span class="tag-indigo">Realtime &amp; Mini</span>
+          <span class="tag-violet">DragonHD V3</span>
+          <span class="tag-rose">VASA-2 Avatars</span>
+        </div>
+        <div class="sound-footer">
+          <span>Zero setup · Browser-native playback</span>
+          <span>Empathy · Energy · Expression</span>
+        </div>
       </div>
     </section>
 
     <section class="collection" id="demos" aria-labelledby="collection-title">
       <div class="section-heading">
-        <div><p class="eyebrow">EXPLORE THE COLLECTION</p><h2 id="collection-title">A good place to start.</h2></div>
-        <p>Browser-based demos and tools.<br>No installation to explore.</p>
+        <div>
+          <p class="eyebrow">EXPLORE THE COLLECTION</p>
+          <h2 id="collection-title">Choose your starting point.</h2>
+        </div>
+        <p>Browser-based demos and tools.<br>No installation, microphone, or credentials required.</p>
       </div>
       <p id="catalog-error" class="error" role="alert" hidden></p>
       <div id="demo-grid" class="demo-grid" aria-busy="true"></div>
       <div id="direct-links" class="direct-links">
-        <p>Open directly: <a href="./cost-lab/">Cost Lab</a>, <a href="./demos/azure-realtime/">Azure Realtime voices</a>, <a href="./demos/hd-voice/">HD Voice demos</a>, or <a href="./demos/avatar/">Avatar demos</a>.</p>
+        <p>Open directly: <a href="./demos/stt/">Latest STT models</a>, <a href="./demos/azure-realtime/">Azure Realtime voices</a>, <a href="./demos/hd-voice/">HD Voice demos</a>, or <a href="./demos/avatar/">Avatar demos</a>.</p>
       </div>
       <noscript><p>The full catalog uses JavaScript. Use the direct links above to open available demos.</p></noscript>
     </section>
 
     <section class="contribute" aria-labelledby="contribute-title">
-      <div><p class="eyebrow">ROOM FOR WHAT'S NEXT</p><h2 id="contribute-title">One collection. More possibilities.</h2><p>Add a static demo folder and a catalog entry. The Pages build takes care of publishing.</p></div>
-      <a class="text-link" href="https://github.com/microsoft/voice-agent/blob/main/site/README.md">How to add a demo <span aria-hidden="true">&#8599;</span></a>
+      <div>
+        <p class="eyebrow">EXTENSIBLE BY DESIGN</p>
+        <h2 id="contribute-title">One collection. Ready for what's next.</h2>
+        <p>Drop in a static demo folder and register one entry in <code>site/demos.json</code>. The Pages build handles validation, LFS media, and publishing.</p>
+      </div>
+      <a class="button button-glass" href="https://github.com/microsoft/voice-agent/blob/main/site/README.md">How to add a demo <span aria-hidden="true">&#8599;</span></a>
     </section>
   </main>
 

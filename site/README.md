@@ -6,10 +6,11 @@ catalog of static demos. The same deployment publishes:
 | Route | Content |
 | --- | --- |
 | `/voice-agent/` | This demo collection |
-| `/voice-agent/cost-lab/` | Existing Cost Lab from `tools/cost_calculator` |
+| `/voice-agent/demos/stt/` | Latest STT showcase (MAI-Transcribe-2.5 & Azure LLM Speech, streaming & non-streaming) |
 | `/voice-agent/demos/azure-realtime/` | Recorded Azure Realtime / Mini voice showcase |
 | `/voice-agent/demos/hd-voice/` | Recorded Azure HD V3 (`DragonHDV3Neural`) expressive voice showcase |
 | `/voice-agent/demos/avatar/` | Recorded Azure Photo Avatar (`vasa-2`) expressive video showcase |
+| `/voice-agent/cost-lab/` | Existing Cost Lab from `tools/cost_calculator` (direct URL; not listed in the demo collection) |
 
 The old root URL now opens the collection; update direct calculator bookmarks
 to `/voice-agent/cost-lab/`.
