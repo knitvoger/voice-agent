@@ -8,8 +8,9 @@ catalog of static demos. The same deployment publishes:
 | `/voice-agent/` | This demo collection |
 | `/voice-agent/cost-lab/` | Existing Cost Lab from `tools/cost_calculator` |
 | `/voice-agent/demos/azure-realtime/` | Recorded Azure Realtime / Mini voice showcase |
+| `/voice-agent/demos/hd-voice/` | Recorded Azure HD V3 (`DragonHDV3Neural`) expressive voice showcase |
 
-HD Voice and Avatar are **coming soon**, not links to missing demos.
+Avatar is **coming soon**, not a link to a missing demo.
 The old root URL now opens the collection; update direct calculator bookmarks
 to `/voice-agent/cost-lab/`.
 
@@ -102,3 +103,14 @@ voice showcase; the recording disclosure identifies the model actually used.
 The public export contains only the page and MP3 clips. Internal session IDs,
 latency measurements, runtime endpoints, and per-session metadata were removed
 before import. No internal service code is part of this sample.
+
+## Azure HD V3 showcase provenance
+
+The imported HD Voice showcase contains 19 `DragonHDV3Neural` voices across
+8 languages / 9 locales (including 8 new HDV3 personas featured first) and
+eight emotions per voice: 152 prerecorded MP3 clips, about 19.5 MB. Audio was
+generated via Azure AI Voice Live (`gpt-4.1` + official `DragonHDV3Neural`
+voices with Expressive Mode) using fictional call-center scripts, not customer
+recordings. The page makes no live Azure requests and requires no microphone or
+credentials. Internal session IDs, latency measurements, runtime endpoints, and
+per-session metadata were removed before import.

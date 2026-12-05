@@ -22,10 +22,12 @@
   {
     "id": "hd-voice",
     "title": "HD Voice demos",
-    "category": "Discover",
-    "description": "A future home for high-definition voice samples and expressive speech experiences.",
-    "note": "Demo content has not been added yet.",
-    "status": "coming-soon"
+    "category": "Listen",
+    "description": "Hear 19 DragonHD V3 voices shift across 8 call-center emotions and nonverbal cues using Voice Live Expressive Mode.",
+    "note": "Recorded synthetic audio. No microphone or Azure credentials needed.",
+    "status": "ready",
+    "href": "./demos/hd-voice/",
+    "action": "Explore HD V3 voices"
   },
   {
     "id": "avatar",

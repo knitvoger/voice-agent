@@ -94,21 +94,23 @@ test("the real Pages artifact resolves every catalog route and recorded audio re
   for (const demo of catalog.filter(demo => demo.status === "ready")) {
     await readFile(join(output, demo.href, "index.html"));
   }
-  const demoRoot = join(output, "demos", "azure-realtime");
-  const html = await readFile(join(demoRoot, "index.html"), "utf8");
-  const manifest = JSON.parse(html.match(/^const MANIFEST = (.*);$/m)[1]);
-  const paths = manifest.dialogs.flatMap(dialog => dialog.turns.map(turn => turn.audio));
-  assert.equal(new Set(paths).size, paths.length);
-  for (const path of paths) {
-    assert.match(path, /^audio\/[a-z0-9_]+\/[a-z0-9_]+\.mp3$/);
-    const bytes = await readFile(join(demoRoot, path));
-    assert.ok(bytes.length > 1000, `Missing recording data: ${path}`);
-    assert.ok(!bytes.toString("utf8", 0, 80).includes("git-lfs.github.com"), path);
+  for (const slug of ["azure-realtime", "hd-voice"]) {
+    const demoRoot = join(output, "demos", slug);
+    const html = await readFile(join(demoRoot, "index.html"), "utf8");
+    const manifest = JSON.parse(html.match(/^const MANIFEST = (.*);$/m)[1]);
+    const paths = manifest.dialogs.flatMap(dialog => dialog.turns.map(turn => turn.audio));
+    assert.equal(new Set(paths).size, paths.length);
+    for (const path of paths) {
+      assert.match(path, /^audio\/[a-z0-9_]+\/[a-z0-9_]+\.mp3$/);
+      const bytes = await readFile(join(demoRoot, path));
+      assert.ok(bytes.length > 1000, `Missing recording data: ${slug}/${path}`);
+      assert.ok(!bytes.toString("utf8", 0, 80).includes("git-lfs.github.com"), `${slug}/${path}`);
+    }
+    assert.equal(manifest.voice_count, new Set(manifest.dialogs.map(dialog => dialog.voice)).size);
+    assert.equal(manifest.dialog_count, manifest.dialogs.length);
+    assert.ok(manifest.dialogs.every(dialog => dialog.turns.length === manifest.emotions.length));
   }
   for (const asset of ["styles.css", "app.mjs", "catalog.mjs", "demos.json", "favicon.svg"]) {
     assert.ok((await readFile(join(output, asset))).length > 0);
   }
-  assert.equal(manifest.voice_count, new Set(manifest.dialogs.map(dialog => dialog.voice)).size);
-  assert.equal(manifest.dialog_count, manifest.dialogs.length);
-  assert.ok(manifest.dialogs.every(dialog => dialog.turns.length === manifest.emotions.length));
 });
