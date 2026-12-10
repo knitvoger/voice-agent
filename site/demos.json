@@ -1,0 +1,42 @@
+[
+  {
+    "id": "stt",
+    "title": "Latest STT models",
+    "category": "Transcribe",
+    "description": "Compare MAI-Transcribe-2.5 and Azure LLM Speech side-by-side across Streaming and Non-Streaming modes on multilingual call-center audio.",
+    "note": "Recorded synthetic audio with synchronized streaming/batch showcase. No microphone or Azure credentials needed.",
+    "status": "ready",
+    "href": "./demos/stt/",
+    "action": "Explore STT models"
+  },
+  {
+    "id": "azure-realtime",
+    "title": "Azure Realtime voices",
+    "category": "Listen",
+    "description": "Hear Azure Realtime / Mini voices move from a warm welcome to empathy, urgency, and a joyful resolution in call-center conversations.",
+    "note": "Recorded synthetic audio. No microphone or Azure credentials needed.",
+    "status": "ready",
+    "href": "./demos/azure-realtime/",
+    "action": "Explore the voice showcase"
+  },
+  {
+    "id": "hd-voice",
+    "title": "HD Voice demos",
+    "category": "Listen",
+    "description": "Hear 19 DragonHD V3 voices shift across 8 call-center emotions and nonverbal cues using Voice Live Expressive Mode.",
+    "note": "Recorded synthetic audio. No microphone or Azure credentials needed.",
+    "status": "ready",
+    "href": "./demos/hd-voice/",
+    "action": "Explore HD V3 voices"
+  },
+  {
+    "id": "avatar",
+    "title": "Avatar demos",
+    "category": "Watch",
+    "description": "Watch all 4 official VASA-2 photo avatars deliver 8 call-center emotions across 4 languages with expressive facial animation and lip-sync.",
+    "note": "Recorded synthetic video and audio. No camera, microphone, or Azure credentials needed.",
+    "status": "ready",
+    "href": "./demos/avatar/",
+    "action": "Explore VASA-2 avatars"
+  }
+]

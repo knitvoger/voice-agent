@@ -34,6 +34,7 @@ For new voice-first applications, start with Voice Agent. Direct Voice Live rema
 
 | Resource | Description |
 | --- | --- |
+| [Voice Agent demo collection](https://microsoft.github.io/voice-agent/) | Explore the latest STT showcase (MAI-Transcribe-2.5 & Azure LLM Speech), Azure Realtime voices, HD V3 voices, and VASA-2 photo avatars. |
 | [Product home page](https://azure.microsoft.com/en-us/products/ai-foundry/agent-service) | Explore Foundry Agent Service, including voice capabilities. |
 | [New Foundry portal — Create & manage agents](https://ai.azure.com/nextgen) | Create and manage voice agents in the new Foundry portal. |
 | [Documentation & quickstart](https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/prompt-voice-agent?pivots=portal) | Create a voice-based prompt agent, customize its instructions, and test spoken conversations. |

@@ -1,14 +1,20 @@
-name: Cost calculator Pages
+name: Voice Agent demos Pages
 
 on:
   pull_request:
     paths:
       - "tools/cost_calculator/**"
+      - "site/**"
+      - "scripts/build-pages*"
+      - ".gitattributes"
       - ".github/workflows/cost-calculator-pages.yml"
   push:
     branches: [main]
     paths:
       - "tools/cost_calculator/**"
+      - "site/**"
+      - "scripts/build-pages*"
+      - ".gitattributes"
       - ".github/workflows/cost-calculator-pages.yml"
   workflow_dispatch:
 
@@ -20,6 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -32,6 +40,15 @@ jobs:
           node --check app.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --check server.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Check and stage public demo site
+        shell: pwsh
+        run: |
+          node --test scripts/build-pages.test.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check site/app.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node scripts/build-pages.mjs (Join-Path $env:RUNNER_TEMP "voice-agent-site")
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   deploy:
@@ -50,26 +67,20 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
       - uses: actions/configure-pages@v5
       - name: Stage browser assets only
         shell: pwsh
         run: |
-          $ErrorActionPreference = "Stop"
-          $site = Join-Path $env:RUNNER_TEMP "cost-calculator-site"
-          New-Item -ItemType Directory -Path $site | Out-Null
-          foreach ($file in @("index.html", "styles.css", "app.mjs", "calculator.mjs", "prices.json", "favicon.svg")) {
-            Copy-Item -LiteralPath (Join-Path (Join-Path "tools" "cost_calculator") $file) -Destination $site
-          }
-          $index = Join-Path $site "index.html"
-          $html = Get-Content -LiteralPath $index -Raw
-          $marker = '<span id="build-info">Local preview (not deployed)</span>'
-          if (-not $html.Contains($marker)) { throw "Missing deployment commit marker in index.html." }
-          $commitUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/commit/$env:GITHUB_SHA"
-          $commitLink = '<a id="build-info" href="{0}" title="{1}" target="_blank" rel="noopener noreferrer">Commit {2}</a>' -f $commitUrl, $env:GITHUB_SHA, $env:GITHUB_SHA.Substring(0, 7)
-          $html.Replace($marker, $commitLink) | Set-Content -LiteralPath $index -Encoding utf8 -NoNewline
+          node scripts/build-pages.mjs (Join-Path $env:RUNNER_TEMP "voice-agent-site")
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ runner.temp }}/cost-calculator-site
+          path: ${{ runner.temp }}/voice-agent-site
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
